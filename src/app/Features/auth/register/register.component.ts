@@ -30,7 +30,7 @@ export class RegisterComponent implements OnInit {
   ) {
     this.registerForm = this.fb.group(
       {
-        fullName: ["", [Validators.required, Validators.minLength(3)]],
+        username: ["", [Validators.required, Validators.minLength(3)]],
         password: ["", [Validators.required, Validators.minLength(6)]],
         confirmPassword: ["", [Validators.required]],
       },
@@ -76,8 +76,8 @@ export class RegisterComponent implements OnInit {
     }
   }
 
-  get fullName() {
-    return this.registerForm.get("fullName");
+  get username() {
+    return this.registerForm.get("username");
   }
 
   get password() {
@@ -98,17 +98,17 @@ export class RegisterComponent implements OnInit {
       return;
     }
 
-    const { fullName, password } = this.registerForm.getRawValue();
+    const { username, password } = this.registerForm.getRawValue();
 
-    if (!fullName || !password) {
-      this.errorMessage = "Full name and password are required.";
+    if (!username || !password) {
+      this.errorMessage = "Username and password are required.";
       return;
     }
 
     this.isLoading = true;
     this.errorMessage = null;
 
-    this.authService.register(fullName, password).subscribe({
+    this.authService.register(username, password).subscribe({
       next: (res) => {
         this.isLoading = false;
 

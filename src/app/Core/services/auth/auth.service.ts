@@ -7,7 +7,7 @@ import { environment } from "../../../../environments/environment";
 
 export interface User {
   id?: string; // Optional: User's unique ID
-  fullName: string; // Required: User's full name
+  username: string; // Required: User's username
   role: string; // Required: User's role (ADMIN, CLIENT, AGENT_BANCAIRE)
   email?: string; // Optional: User's email
 }
@@ -49,9 +49,9 @@ export class AuthService {
     private http: HttpClient,
   ) {}
 
-  login(fullName: string, password: string): Observable<AuthResponse> {
+  login(username: string, password: string): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>(`${this.API_URL}/login`, { fullName, password })
+      .post<AuthResponse>(`${this.API_URL}/login`, { username, password })
       .pipe(
         tap((response) => {
           if (response?.token && response?.user) {
@@ -62,9 +62,9 @@ export class AuthService {
       );
   }
 
-  register(fullName: string, password: string): Observable<AuthResponse> {
+  register(username: string, password: string): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>(`${this.API_URL}/register`, { fullName, password })
+      .post<AuthResponse>(`${this.API_URL}/register`, { username, password })
       .pipe(catchError(this.handleError));
   }
 
@@ -184,9 +184,9 @@ export class AuthService {
     }));
   }
 
-  getUserFullName(): string {
+  getUsername(): string {
     const user = this.getUser();
-    return user?.fullName || "Guest";
+    return user?.username || "Guest";
   }
 
   getUserRole(): string | null {

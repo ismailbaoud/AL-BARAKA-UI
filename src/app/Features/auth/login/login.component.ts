@@ -24,7 +24,7 @@ export class LoginComponent implements OnInit {
     private authService: AuthService,
   ) {
     this.loginForm = this.fb.group({
-      fullName: ["", [Validators.required, Validators.minLength(3)]],
+      username: ["", [Validators.required, Validators.minLength(3)]],
       password: ["", [Validators.required, Validators.minLength(6)]],
     });
   }
@@ -47,8 +47,8 @@ export class LoginComponent implements OnInit {
     }
   }
 
-  get fullName() {
-    return this.loginForm.get("fullName");
+  get username() {
+    return this.loginForm.get("username");
   }
 
   get password() {
@@ -64,17 +64,17 @@ export class LoginComponent implements OnInit {
       return;
     }
 
-    const { fullName, password } = this.loginForm.getRawValue();
+    const { username, password } = this.loginForm.getRawValue();
 
-    if (!fullName || !password) {
-      this.errorMessage = "Full name and password are required.";
+    if (!username || !password) {
+      this.errorMessage = "Username and password are required.";
       return;
     }
 
     this.isLoading = true;
     this.errorMessage = null;
 
-    this.authService.login(fullName, password).subscribe({
+    this.authService.login(username, password).subscribe({
       next: (res) => {
         this.isLoading = false;
 
