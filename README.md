@@ -1,27 +1,138 @@
-# AlbarakaUi
+# Albaraka Banking UI
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.21.
+Angular-based banking application with role-based dashboards and operations management.
 
-## Development server
+## Project Structure
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+```
+src/app/
+├── Core/                          # Core functionality
+│   ├── guards/                    # Route guards (auth, role)
+│   ├── interceptors/              # HTTP interceptors
+│   └── services/                  # Business logic services
+│       ├── auth/                  # Authentication service
+│       └── dashboard/             # Dashboard services
+│           ├── admin/             # Admin services
+│           ├── client/            # Client services
+│           └── agent/             # Agent services
+│
+├── Features/                      # Feature modules
+│   ├── auth/                      # Authentication
+│   │   ├── login/                 # Login page
+│   │   └── register/              # Register page
+│   │
+│   ├── dashboard/                 # Dashboard features
+│   │   ├── admin-dashboard/       # Admin layout
+│   │   ├── agent-dashboard/       # Agent layout
+│   │   ├── client-dashboard/      # Client layout
+│   │   ├── form/                  # Forms (operations, documents)
+│   │   ├── list/                  # Lists (operations)
+│   │   └── pages/                 # Dashboard pages
+│   │       ├── admin-operations-page/    # Admin operations list
+│   │       ├── users-list-page/          # Users management
+│   │       ├── user-details-page/        # User details
+│   │       ├── operations-page/          # Client operations
+│   │       ├── documents-page/           # Documents
+│   │       └── dashboard-overview/       # Overview
+│   │
+│   └── errors/                    # Error pages
+│       ├── not-found/             # 404 page
+│       ├── server-error/          # 500 page
+│       └── unauthorized/          # 403 page
+│
+└── Shared/                        # Shared components
+    └── components/
+        └── sidebar/               # Navigation sidebar
+```
 
-## Code scaffolding
+## User Roles
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- **ADMIN**: Full system access, user management, view all operations
+- **CLIENT**: View own operations, create operations, upload documents
+- **AGENT_BANCAIRE**: Bank agent operations (validate, approve)
+
+## Key Features
+
+### Admin Dashboard
+- User management (list, view, edit, delete)
+- Role assignment
+- Activate/deactivate users
+- View all operations across all users
+- Filter and search operations
+
+### Client Dashboard
+- View personal operations
+- Create new operations (deposit, withdrawal, transfer)
+- Upload required documents
+- Track operation status (pending, approved, rejected)
+
+### Agent Dashboard
+- Review and validate operations
+- Approve or reject operations
+- View operation details
+
+## Tech Stack
+
+- **Framework**: Angular 18+ (Standalone Components)
+- **Styling**: Tailwind CSS
+- **HTTP**: Angular HttpClient
+- **Routing**: Angular Router
+- **State**: RxJS Observables
+
+## Development
+
+```bash
+npm install
+npm start
+```
+
+Application runs on `http://localhost:4200`
+
+## Backend API
+
+Backend API expected at `http://localhost:8082`
+
+### Main Endpoints
+
+**Auth**
+- POST `/api/auth/login`
+- POST `/api/auth/register`
+
+**Admin**
+- GET `/api/admin/users`
+- GET `/api/admin/users/{id}`
+- PUT `/api/admin/users/{id}`
+- DELETE `/api/admin/users/{id}`
+- GET `/api/admin/users/operations`
+
+**Client**
+- GET `/api/client/operations`
+- POST `/api/client/operations`
+- POST `/api/client/documents/upload`
+
+## Environment Configuration
+
+Configure API URL in:
+- `src/environments/environment.ts` (production)
+- `src/environments/environment.development.ts` (development)
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```bash
+npm run build
+```
 
-## Running unit tests
+Output in `dist/` directory.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Routes
 
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `/auth/login` - Login page
+- `/auth/register` - Register page
+- `/admin` - Admin dashboard
+- `/admin/users` - Users list
+- `/admin/users/:id` - User details
+- `/admin/operations` - All operations
+- `/client` - Client dashboard
+- `/client/operations` - Client operations
+- `/client/documents` - Client documents
+- `/agent/dashboard` - Agent dashboard
