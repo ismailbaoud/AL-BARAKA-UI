@@ -28,6 +28,8 @@ export interface ErrorResponse {
   providedIn: "root", // Available throughout the entire app
 })
 export class AuthService {
+  private API_URL = environment.apiUrl + "/auth";
+
   private roleRedirectMap: Record<string, string> = {
     ADMIN: "/admin", // Admins go here (redirects to /admin/users)
     CLIENT: "/client/dashboard", // Clients go here
