@@ -1,0 +1,103 @@
+<div class="min-h-screen bg-gradient-to-br from-green-50 to-teal-100">
+  <!-- Header -->
+  <header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Agent Dashboard</h1>
+        <p class="text-sm text-gray-600">Welcome back, {{ userName }}</p>
+      </div>
+      <button
+        (click)="logout()"
+        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-200"
+      >
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- User Info Card -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4">Agent Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <p class="text-sm text-gray-600">Full Name</p>
+          <p class="text-lg font-medium text-gray-800">{{ userName }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Role</p>
+          <p class="text-lg font-medium text-green-600">{{ userRole }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Clients Served</p>
+            <p class="text-2xl font-bold text-gray-800">24</p>
+          </div>
+          <div class="text-green-600 text-4xl">👥</div>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Transactions</p>
+            <p class="text-2xl font-bold text-gray-800">156</p>
+          </div>
+          <div class="text-green-600 text-4xl">💳</div>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Pending Tasks</p>
+            <p class="text-2xl font-bold text-gray-800">8</p>
+          </div>
+          <div class="text-green-600 text-4xl">📋</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4">Quick Actions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button class="p-4 border-2 border-green-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition duration-200">
+          <div class="text-green-600 text-3xl mb-2">👤</div>
+          <h3 class="font-semibold text-gray-800">New Client</h3>
+          <p class="text-sm text-gray-600">Register new client</p>
+        </button>
+        <button class="p-4 border-2 border-green-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition duration-200">
+          <div class="text-green-600 text-3xl mb-2">💰</div>
+          <h3 class="font-semibold text-gray-800">Process Transaction</h3>
+          <p class="text-sm text-gray-600">Handle client transaction</p>
+        </button>
+        <button class="p-4 border-2 border-green-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition duration-200">
+          <div class="text-green-600 text-3xl mb-2">🏦</div>
+          <h3 class="font-semibold text-gray-800">Account Management</h3>
+          <p class="text-sm text-gray-600">Manage client accounts</p>
+        </button>
+        <button class="p-4 border-2 border-green-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition duration-200">
+          <div class="text-green-600 text-3xl mb-2">📄</div>
+          <h3 class="font-semibold text-gray-800">Documents</h3>
+          <p class="text-sm text-gray-600">View/upload documents</p>
+        </button>
+        <button class="p-4 border-2 border-green-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition duration-200">
+          <div class="text-green-600 text-3xl mb-2">📊</div>
+          <h3 class="font-semibold text-gray-800">Reports</h3>
+          <p class="text-sm text-gray-600">Generate reports</p>
+        </button>
+        <button class="p-4 border-2 border-green-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition duration-200">
+          <div class="text-green-600 text-3xl mb-2">🔍</div>
+          <h3 class="font-semibold text-gray-800">Search Client</h3>
+          <p class="text-sm text-gray-600">Find client information</p>
+        </button>
+      </div>
+    </div>
+  </main>
+</div>

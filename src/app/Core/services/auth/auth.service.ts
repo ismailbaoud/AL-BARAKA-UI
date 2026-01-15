@@ -1,119 +1,101 @@
 import { Injectable } from "@angular/core";
-import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { Observable, throwError, BehaviorSubject } from "rxjs";
+import { HttpClient } from "@angular/common/http";
+import { Observable, BehaviorSubject } from "rxjs";
 import { Router } from "@angular/router";
-import { catchError, tap } from "rxjs/operators";
-import { environment } from "../../../../environments/environment";
+import { tap } from "rxjs/operators";
 
 export interface User {
-  id?: string; // Optional: User's unique ID
-  username: string; // Required: User's username
-  role: string; // Required: User's role (ADMIN, CLIENT, AGENT_BANCAIRE)
-  email?: string; // Optional: User's email
+  id?: string;
+  fullName: string;
+  role: string;
+  email?: string;
+  [key: string]: any;
 }
 
 export interface AuthResponse {
-  token: string; // JWT token for authentication
-  user: User; // User information
-  message?: string; // Optional: Success message
-}
-
-export interface ErrorResponse {
-  message: string; // Error message to show user
-  error?: string; // Technical error details
-  statusCode?: number; // HTTP status code
+  token: string;
+  user: User;
 }
 
 @Injectable({
-  providedIn: "root", // Available throughout the entire app
+  providedIn: "root",
 })
 export class AuthService {
-  private API_URL = environment.apiUrl + "/auth";
+  private API_URL = "http://localhost:8082/auth";
 
-  private roleRedirectMap: Record<string, string> = {
-    ADMIN: "/admin", // Admins go here (redirects to /admin/users)
-    CLIENT: "/client/dashboard", // Clients go here
-    AGENT_BANCAIRE: "/agent/dashboard", // Agents go here
-  };
-
-  private isAuthenticatedSubject = new BehaviorSubject<boolean>(
-    this.isLoggedIn(),
-  );
-  public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
-
+  // Observable for current user state
   private currentUserSubject = new BehaviorSubject<User | null>(this.getUser());
   public currentUser$ = this.currentUserSubject.asObservable();
+
+  private roleRedirectMap: Record<string, string> = {
+    ADMIN: "/admin/dashboard",
+    CLIENT: "/client/dashboard",
+    AGENT_BANCAIRE: "/agent/dashboard",
+  };
 
   constructor(
     private router: Router,
     private http: HttpClient,
   ) {}
 
-  login(username: string, password: string): Observable<AuthResponse> {
+  /**
+   * Login user with credentials
+   */
+  login(fullName: string, password: string): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>(`${this.API_URL}/login`, { username, password })
+      .post<AuthResponse>(`${this.API_URL}/login`, { fullName, password })
       .pipe(
         tap((response) => {
           if (response?.token && response?.user) {
             this.saveAuthData(response.token, response.user);
           }
         }),
-        catchError(this.handleError),
       );
   }
 
-  register(username: string, password: string): Observable<AuthResponse> {
-    return this.http
-      .post<AuthResponse>(`${this.API_URL}/register`, { username, password })
-      .pipe(catchError(this.handleError));
+  /**
+   * Register new user
+   */
+  register(fullName: string, password: string): Observable<any> {
+    return this.http.post(`${this.API_URL}/register`, { fullName, password });
   }
 
-  redirectBasedOnRole(role: string): void {
-    const route = this.roleRedirectMap[role];
-
-    if (route) {
-      this.router.navigateByUrl(route);
-    } else {
-      console.error(`Unknown role: ${role}`);
-      this.router.navigateByUrl("/unauthorized");
-    }
-  }
-
+  /**
+   * Save authentication data to localStorage and update current user
+   */
   saveAuthData(token: string, user: User): void {
+    if (!token || !user) {
+      console.error("Invalid token or user data");
+      return;
+    }
+
     try {
-      localStorage.setItem(environment.session.tokenKey, token);
-      localStorage.setItem(environment.session.userKey, JSON.stringify(user));
-      this.isAuthenticatedSubject.next(true);
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
       this.currentUserSubject.next(user);
     } catch (error) {
-      console.error("Failed to save auth data:", error);
+      console.error("Error saving auth data:", error);
     }
   }
 
-  logout(): void {
-    try {
-      localStorage.removeItem(environment.session.tokenKey);
-      localStorage.removeItem(environment.session.userKey);
-      this.isAuthenticatedSubject.next(false);
-      this.currentUserSubject.next(null);
-      this.router.navigate(["/auth/login"]);
-    } catch (error) {
-      console.error("Error during logout:", error);
-    }
-  }
-
+  /**
+   * Get JWT token from localStorage
+   */
   getToken(): string | null {
     try {
-      return localStorage.getItem(environment.session.tokenKey);
+      return localStorage.getItem("token");
     } catch (error) {
       console.error("Error retrieving token:", error);
       return null;
     }
   }
 
+  /**
+   * Get user object from localStorage
+   */
   getUser(): User | null {
     try {
-      const userStr = localStorage.getItem(environment.session.userKey);
+      const userStr = localStorage.getItem("user");
       return userStr ? JSON.parse(userStr) : null;
     } catch (error) {
       console.error("Error retrieving user:", error);
@@ -121,83 +103,137 @@ export class AuthService {
     }
   }
 
-  isLoggedIn(): boolean {
-    const token = this.getToken();
-    const user = this.getUser();
-    return !!token && !!user;
-  }
-
-  hasRole(role: string): boolean {
-    const user = this.getUser();
-    return user?.role === role;
-  }
-
-  hasAnyRole(roles: string[]): boolean {
-    const user = this.getUser();
-    return !!user && roles.includes(user.role);
-  }
-
-  validateToken(): boolean {
-    const token = this.getToken();
-    const user = this.getUser();
-
-    if (!token || !user) {
-      this.logout();
-      return false;
-    }
-
-    return true;
-  }
-
-  private handleError(error: HttpErrorResponse): Observable<never> {
-    let errorMessage = "An unknown error occurred";
-
-    if (error.error instanceof ErrorEvent) {
-      errorMessage = `Network error: ${error.error.message}`;
-    } else {
-      if (error.error?.message) {
-        errorMessage = error.error.message;
-      } else if (error.status === 0) {
-        errorMessage =
-          "Unable to connect to the server. Please check your internet connection.";
-      } else if (error.status === 401) {
-        errorMessage =
-          "Invalid credentials. Please check your username and password.";
-      } else if (error.status === 403) {
-        errorMessage =
-          "Access denied. You do not have permission to perform this action.";
-      } else if (error.status === 404) {
-        errorMessage = "The requested resource was not found.";
-      } else if (error.status === 500) {
-        errorMessage = "Server error. Please try again later.";
-      } else {
-        errorMessage = `Server error: ${error.status} - ${error.statusText}`;
-      }
-    }
-
-    console.error("Auth Service Error:", errorMessage, error);
-
-    return throwError(() => ({
-      message: errorMessage,
-      status: error.status,
-      error: error.error,
-    }));
-  }
-
-  getUsername(): string {
-    const user = this.getUser();
-    return user?.username || "Guest";
-  }
-
-  getUserRole(): string | null {
+  /**
+   * Get current user's role
+   */
+  getRole(): string | null {
     const user = this.getUser();
     return user?.role || null;
   }
 
+  /**
+   * Get specific user info by key
+   */
+  getUserInfo(key: string): any {
+    const user = this.getUser();
+    return user ? user[key] : null;
+  }
+
+  /**
+   * Check if user is logged in
+   */
+  isLoggedIn(): boolean {
+    const token = this.getToken();
+    const user = this.getUser();
+    return !!(token && user);
+  }
+
+  /**
+   * Check if user has a specific role
+   */
+  hasRole(role: string): boolean {
+    const userRole = this.getRole();
+    return userRole === role;
+  }
+
+  /**
+   * Check if user has any of the specified roles
+   */
+  hasAnyRole(roles: string[]): boolean {
+    const userRole = this.getRole();
+    return userRole ? roles.includes(userRole) : false;
+  }
+
+  /**
+   * Logout user and clear all auth data
+   */
+  logout(): void {
+    try {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      this.currentUserSubject.next(null);
+      this.router.navigate(["/auth/login"]);
+    } catch (error) {
+      console.error("Error during logout:", error);
+    }
+  }
+
+  /**
+   * Redirect user based on their role
+   */
+  redirectBasedOnRole(role?: string): void {
+    const userRole = role || this.getRole();
+
+    if (!userRole) {
+      console.error("No role found for redirect");
+      this.router.navigateByUrl("/auth/login");
+      return;
+    }
+
+    const route = this.roleRedirectMap[userRole];
+
+    if (route) {
+      this.router.navigateByUrl(route);
+    } else {
+      console.warn(`Unknown role: ${userRole}`);
+      this.router.navigateByUrl("/unauthorized");
+    }
+  }
+
+  /**
+   * Get redirect route for a specific role
+   */
+  getRouteForRole(role: string): string {
+    return this.roleRedirectMap[role] || "/unauthorized";
+  }
+
+  /**
+   * Clear all authentication data (useful for cleanup)
+   */
   clearAuthData(): void {
-    localStorage.removeItem(environment.session.tokenKey);
-    localStorage.removeItem(environment.session.userKey);
-    this.isAuthenticatedSubject.next(false);
-    this.currentUserSubject.next(null);
+    try {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      this.currentUserSubject.next(null);
+    } catch (error) {
+      console.error("Error clearing auth data:", error);
+    }
+  }
+
+  /**
+   * Check if token exists and appears valid (basic check)
+   */
+  isTokenValid(): boolean {
+    const token = this.getToken();
+    if (!token) return false;
+
+    try {
+      // Basic JWT structure check (header.payload.signature)
+      const parts = token.split(".");
+      if (parts.length !== 3) return false;
+
+      // Decode payload to check expiration if exists
+      const payload = JSON.parse(atob(parts[1]));
+
+      // Check if token has expiration and if it's expired
+      if (payload.exp) {
+        const expirationDate = new Date(payload.exp * 1000);
+        const now = new Date();
+        return expirationDate > now;
+      }
+
+      return true;
+    } catch (error) {
+      console.error("Error validating token:", error);
+      return false;
+    }
+  }
+
+  /**
+   * Refresh user data from localStorage
+   */
+  refreshUserData(): void {
+    const user = this.getUser();
+    this.currentUserSubject.next(user);
   }
 }

@@ -1,0 +1,57 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+  <!-- Header -->
+  <header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Client Dashboard</h1>
+        <p class="text-sm text-gray-600">Welcome back, {{ userName }}</p>
+      </div>
+      <button
+        (click)="logout()"
+        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-200"
+      >
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- User Info Card -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4">User Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <p class="text-sm text-gray-600">Full Name</p>
+          <p class="text-lg font-medium text-gray-800">{{ userName }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Role</p>
+          <p class="text-lg font-medium text-indigo-600">{{ userRole }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4">Quick Actions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button class="p-4 border-2 border-indigo-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition duration-200">
+          <div class="text-indigo-600 text-3xl mb-2">💳</div>
+          <h3 class="font-semibold text-gray-800">View Accounts</h3>
+          <p class="text-sm text-gray-600">Manage your accounts</p>
+        </button>
+        <button class="p-4 border-2 border-indigo-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition duration-200">
+          <div class="text-indigo-600 text-3xl mb-2">💸</div>
+          <h3 class="font-semibold text-gray-800">New Transaction</h3>
+          <p class="text-sm text-gray-600">Make a transfer</p>
+        </button>
+        <button class="p-4 border-2 border-indigo-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition duration-200">
+          <div class="text-indigo-600 text-3xl mb-2">📊</div>
+          <h3 class="font-semibold text-gray-800">History</h3>
+          <p class="text-sm text-gray-600">View transactions</p>
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
