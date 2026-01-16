@@ -14,27 +14,25 @@ import { ClientService } from "../../../Core/services/client/client.service";
   template: `
     <div
       *ngIf="isOpen"
-      class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+      class="modal-overlay animate-fadeIn"
       (click)="closeModal()"
     >
-      <div
-        class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full"
-        (click)="$event.stopPropagation()"
-      >
+      <div class="modal animate-scaleIn" (click)="$event.stopPropagation()">
         <!-- Header -->
-        <div
-          class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-4 rounded-t-2xl"
-        >
+        <div class="modal-header bg-gradient-to-r from-blue-600 to-indigo-600">
           <div class="flex justify-between items-center">
             <div>
-              <h2 class="text-2xl font-bold">Create New Operation</h2>
+              <h2 class="text-2xl font-bold text-white">
+                Create New Operation
+              </h2>
               <p class="text-sm text-blue-100 mt-1">
-                Fill in the details below
+                Fill in the details to create your banking operation
               </p>
             </div>
             <button
+              type="button"
               (click)="closeModal()"
-              class="text-white hover:text-gray-200 transition"
+              class="text-white hover:text-blue-100 transition"
             >
               <svg
                 class="w-6 h-6"
@@ -54,11 +52,26 @@ import { ClientService } from "../../../Core/services/client/client.service";
         </div>
 
         <!-- Form Content -->
-        <form (ngSubmit)="onSubmit()" class="p-6 space-y-6">
+        <form (ngSubmit)="onSubmit()" class="modal-body space-y-6">
           <!-- Operation Type -->
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">
-              Operation Type <span class="text-red-500">*</span>
+          <div class="form-group">
+            <label class="form-label">
+              <span class="flex items-center">
+                <svg
+                  class="w-4 h-4 mr-1.5 text-slate-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                  />
+                </svg>
+                Operation Type <span class="text-red-600">*</span>
+              </span>
             </label>
             <div class="grid grid-cols-2 gap-3">
               <button
@@ -68,33 +81,61 @@ import { ClientService } from "../../../Core/services/client/client.service";
                 [class]="
                   selectedType === type.value
                     ? 'border-2 border-blue-600 bg-blue-50'
-                    : 'border-2 border-gray-200 bg-white hover:border-blue-300'
+                    : 'border-2 border-slate-300 bg-white hover:border-blue-400'
                 "
-                class="p-4 rounded-lg transition duration-200 flex items-center space-x-3"
+                class="p-4 rounded-lg transition duration-200 flex items-center space-x-3 group"
               >
-                <span class="text-3xl">{{ type.icon }}</span>
-                <div class="text-left">
-                  <p class="font-semibold text-gray-800">{{ type.label }}</p>
-                  <p class="text-xs text-gray-500">{{ type.description }}</p>
+                <div
+                  class="w-10 h-10 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center group-hover:from-blue-200 group-hover:to-indigo-200 transition"
+                >
+                  <svg
+                    class="w-6 h-6 text-blue-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+                <div class="text-left flex-1">
+                  <p class="font-semibold text-slate-900">{{ type.label }}</p>
+                  <p class="text-xs text-slate-600">{{ type.description }}</p>
                 </div>
               </button>
             </div>
-            <p *ngIf="errors.operationType" class="text-red-500 text-sm mt-1">
+            <p *ngIf="errors.operationType" class="form-error">
               {{ errors.operationType }}
             </p>
           </div>
 
           <!-- Amount -->
-          <div>
-            <label
-              for="amount"
-              class="block text-sm font-semibold text-gray-700 mb-2"
-            >
-              Amount (DH) <span class="text-red-500">*</span>
+          <div class="form-group">
+            <label for="amount" class="form-label">
+              <span class="flex items-center">
+                <svg
+                  class="w-4 h-4 mr-1.5 text-slate-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
+                </svg>
+                Amount (DH) <span class="text-red-600">*</span>
+              </span>
             </label>
             <div class="relative">
               <span
-                class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
+                class="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-500 font-semibold"
               >
                 DH
               </span>
@@ -106,10 +147,10 @@ import { ClientService } from "../../../Core/services/client/client.service";
                 step="0.01"
                 min="0"
                 placeholder="0.00"
-                class="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition"
+                class="form-input pl-12"
               />
             </div>
-            <p *ngIf="errors.amount" class="text-red-500 text-sm mt-1">
+            <p *ngIf="errors.amount" class="form-error">
               {{ errors.amount }}
             </p>
           </div>
@@ -117,15 +158,30 @@ import { ClientService } from "../../../Core/services/client/client.service";
           <!-- Account Destination (only for TRANSFER and PAYMENT) -->
           <div
             *ngIf="selectedType === 'TRANSFER' || selectedType === 'PAYMENT'"
+            class="form-group"
           >
-            <label
-              for="accountDestination"
-              class="block text-sm font-semibold text-gray-700 mb-2"
-            >
-              Destination Account
-              <span *ngIf="selectedType === 'TRANSFER'" class="text-red-500"
-                >*</span
-              >
+            <label for="accountDestination" class="form-label">
+              <span class="flex items-center">
+                <svg
+                  class="w-4 h-4 mr-1.5 text-slate-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                  />
+                </svg>
+                Destination Account
+                <span
+                  *ngIf="selectedType === 'TRANSFER'"
+                  class="text-red-600 ml-1"
+                  >*</span
+                >
+              </span>
             </label>
             <input
               type="number"
@@ -133,21 +189,17 @@ import { ClientService } from "../../../Core/services/client/client.service";
               [(ngModel)]="accountDestination"
               name="accountDestination"
               placeholder="Enter destination account number"
-              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition"
+              class="form-input"
             />
-            <p
-              *ngIf="errors.accountDestination"
-              class="text-red-500 text-sm mt-1"
-            >
+            <p *ngIf="errors.accountDestination" class="form-error">
               {{ errors.accountDestination }}
             </p>
           </div>
 
-          <!-- Upload Document Section (only for amounts >= 20000) -->
           <!-- Upload Document Section (only if amount >= 20,000) -->
           <div
             *ngIf="amount && amount >= 20000"
-            class="border-2 border-dashed border-blue-200 rounded-lg p-6 bg-blue-50"
+            class="border-2 border-dashed border-blue-300 rounded-lg p-6 bg-blue-50"
           >
             <div class="flex items-start space-x-3">
               <svg
@@ -164,10 +216,10 @@ import { ClientService } from "../../../Core/services/client/client.service";
                 />
               </svg>
               <div class="flex-1">
-                <h4 class="font-semibold text-blue-900 mb-1">
+                <h4 class="font-bold text-blue-900 mb-1">
                   Document Upload Required
                 </h4>
-                <p class="text-sm text-blue-700 mb-3">
+                <p class="text-sm text-blue-800 mb-4">
                   Operations with amounts 20,000 DH or more require a supporting
                   document. You can upload it now or later.
                 </p>
@@ -184,26 +236,55 @@ import { ClientService } from "../../../Core/services/client/client.service";
                   <button
                     type="button"
                     (click)="fileInput.click()"
-                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-medium"
+                    class="btn btn-primary text-sm"
                   >
+                    <svg
+                      class="w-4 h-4 mr-2"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                      />
+                    </svg>
                     Choose File (Optional)
                   </button>
-                  <p class="text-xs text-blue-600 mt-2">
+                  <p class="text-xs text-blue-700 font-medium mt-2">
                     PDF, PNG, JPG, DOC up to 10MB
                   </p>
                 </div>
 
                 <div
                   *ngIf="selectedFile"
-                  class="flex items-center justify-between p-3 bg-white rounded-lg"
+                  class="flex items-center justify-between p-4 bg-white rounded-lg border border-blue-200 shadow-sm"
                 >
                   <div class="flex items-center space-x-3">
-                    <span class="text-2xl">📎</span>
+                    <div
+                      class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center"
+                    >
+                      <svg
+                        class="w-6 h-6 text-blue-600"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                    </div>
                     <div>
-                      <p class="text-sm font-medium text-gray-800">
+                      <p class="text-sm font-semibold text-slate-900">
                         {{ selectedFile.name }}
                       </p>
-                      <p class="text-xs text-gray-500">
+                      <p class="text-xs text-slate-600">
                         {{ formatFileSize(selectedFile.size) }}
                       </p>
                     </div>
@@ -211,7 +292,7 @@ import { ClientService } from "../../../Core/services/client/client.service";
                   <button
                     type="button"
                     (click)="removeSelectedFile()"
-                    class="text-red-500 hover:text-red-700"
+                    class="text-red-500 hover:text-red-700 transition"
                   >
                     <svg
                       class="w-5 h-5"
@@ -233,115 +314,79 @@ import { ClientService } from "../../../Core/services/client/client.service";
           </div>
 
           <!-- Info message when amount < 20,000 -->
-          <div
-            *ngIf="amount && amount < 20000"
-            class="border-2 border-blue-200 rounded-lg p-4 bg-blue-50"
-          >
-            <div class="flex items-start space-x-3">
-              <svg
-                class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <div class="flex-1">
-                <p class="text-sm text-blue-700">
-                  Documents are optional for operations under 20,000 DH. You can
-                  add them later if needed.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Info message for amounts < 20000 -->
-          <div
-            *ngIf="amount && amount < 20000"
-            class="border-2 border-gray-200 rounded-lg p-4 bg-gray-50"
-          >
-            <div class="flex items-start space-x-2">
-              <svg
-                class="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <p class="text-sm text-gray-600">
-                Document upload is optional for amounts under 20,000 DH. You can
-                add documents later if needed.
-              </p>
-            </div>
+          <div *ngIf="amount && amount < 20000" class="alert alert-info">
+            <svg
+              class="w-5 h-5 text-blue-600 flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <p class="text-sm">
+              Documents are optional for operations under 20,000 DH. You can add
+              them later if needed.
+            </p>
           </div>
 
           <!-- Error Message -->
-          <div
-            *ngIf="errorMessage"
-            class="bg-red-50 border-l-4 border-red-500 p-4 rounded"
-          >
-            <div class="flex items-center">
-              <svg
-                class="w-5 h-5 text-red-500 mr-2"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              <p class="text-sm text-red-600">{{ errorMessage }}</p>
-            </div>
+          <div *ngIf="errorMessage" class="alert alert-error animate-slideUp">
+            <svg
+              class="w-5 h-5 text-red-500 flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <p class="text-sm">{{ errorMessage }}</p>
           </div>
 
           <!-- Success Message -->
           <div
             *ngIf="successMessage"
-            class="bg-green-50 border-l-4 border-green-500 p-4 rounded"
+            class="alert alert-success animate-slideUp"
           >
-            <div class="flex items-center">
-              <svg
-                class="w-5 h-5 text-green-500 mr-2"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              <p class="text-sm text-green-600">{{ successMessage }}</p>
-            </div>
+            <svg
+              class="w-5 h-5 text-green-500 flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <p class="text-sm">{{ successMessage }}</p>
           </div>
 
           <!-- Footer Buttons -->
-          <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+          <div class="modal-footer">
             <button
               type="button"
               (click)="closeModal()"
               [disabled]="isProcessing"
-              class="px-6 py-2 rounded-lg text-gray-700 bg-white border-2 border-gray-300 hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+              class="btn btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               [disabled]="isProcessing"
-              class="px-6 py-2 rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center"
+              class="btn btn-primary"
             >
               <svg
                 *ngIf="!isProcessing"
@@ -357,26 +402,7 @@ import { ClientService } from "../../../Core/services/client/client.service";
                   d="M12 4v16m8-8H4"
                 />
               </svg>
-              <svg
-                *ngIf="isProcessing"
-                class="animate-spin h-5 w-5 mr-2"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  class="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  stroke-width="4"
-                ></circle>
-                <path
-                  class="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
-              </svg>
+              <span class="spinner mr-2" *ngIf="isProcessing"></span>
               {{ isProcessing ? "Creating..." : "Create Operation" }}
             </button>
           </div>
@@ -384,22 +410,7 @@ import { ClientService } from "../../../Core/services/client/client.service";
       </div>
     </div>
   `,
-  styles: [
-    `
-      :host {
-        display: block;
-      }
-
-      /* Smooth animations */
-      input:focus {
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-      }
-
-      button:active {
-        transform: scale(0.98);
-      }
-    `,
-  ],
+  styles: [],
 })
 export class CreateOperationModalComponent {
   @Input() isOpen: boolean = false;

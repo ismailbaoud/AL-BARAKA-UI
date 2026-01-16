@@ -1,0 +1,78 @@
+/* Sidebar Component Styles */
+
+/* Custom scrollbar for navigation menu */
+nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+nav::-webkit-scrollbar-thumb {
+  background: #E5E5E5;
+  border-radius: 3px;
+}
+
+nav::-webkit-scrollbar-thumb:hover {
+  background: #D4D4D4;
+}
+
+/* Smooth transitions */
+aside {
+  transition: all 0.3s ease;
+}
+
+/* Menu item animations */
+nav ul li a {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Active menu item pulse animation */
+nav ul li a.active {
+  animation: subtle-pulse 0.3s ease-in-out;
+}
+
+@keyframes subtle-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Hover effect for menu items */
+nav ul li a:not(.active):hover {
+  transform: translateX(4px);
+}
+
+/* Logo animation on hover */
+.logo-container:hover {
+  transform: scale(1.05);
+  transition: transform 0.2s ease;
+}
+
+/* User profile section hover */
+.user-profile:hover {
+  background-color: #FAFAFA;
+  transition: background-color 0.2s ease;
+}
+
+/* Logout button hover effect */
+button:hover svg {
+  transform: translateX(2px);
+  transition: transform 0.2s ease;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  aside {
+    width: 100%;
+    height: auto;
+    position: relative;
+  }
+}
