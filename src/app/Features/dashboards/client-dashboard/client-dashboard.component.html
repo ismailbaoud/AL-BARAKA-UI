@@ -1,57 +1,528 @@
 <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
   <!-- Header -->
-  <header class="bg-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+  <header class="bg-white shadow-md sticky top-0 z-10">
+    <div
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center"
+    >
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Client Dashboard</h1>
         <p class="text-sm text-gray-600">Welcome back, {{ userName }}</p>
       </div>
-      <button
-        (click)="logout()"
-        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-200"
-      >
-        Logout
-      </button>
+      <div class="flex items-center space-x-3">
+        <button
+          (click)="openCreateModal()"
+          class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200 flex items-center"
+        >
+          <svg
+            class="w-5 h-5 mr-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+          New Operation
+        </button>
+        <button
+          (click)="refreshOperations()"
+          [disabled]="isLoading"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          <svg
+            [class.animate-spin]="isLoading"
+            class="w-5 h-5 mr-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          Refresh
+        </button>
+        <button
+          (click)="logout()"
+          class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-200"
+        >
+          Logout
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- User Info Card -->
-    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
-      <h2 class="text-xl font-semibold text-gray-800 mb-4">User Information</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <p class="text-sm text-gray-600">Full Name</p>
-          <p class="text-lg font-medium text-gray-800">{{ userName }}</p>
+    <!-- Success Message -->
+    <div
+      *ngIf="successMessage"
+      class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-lg animate-fade-in"
+    >
+      <div class="flex items-center">
+        <svg
+          class="w-5 h-5 text-green-500 mr-3"
+          fill="currentColor"
+          viewBox="0 0 20 20"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        <p class="text-sm text-green-700 font-medium">{{ successMessage }}</p>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div
+      *ngIf="errorMessage"
+      class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg"
+    >
+      <div class="flex items-center">
+        <svg
+          class="w-5 h-5 text-red-500 mr-3"
+          fill="currentColor"
+          viewBox="0 0 20 20"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        <p class="text-sm text-red-700 font-medium">{{ errorMessage }}</p>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <!-- Total Operations -->
+      <div class="bg-white rounded-xl shadow-lg p-6 stats-card">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Total Operations</p>
+            <p class="text-3xl font-bold text-gray-800 mt-1">
+              {{ totalOperationsCount }}
+            </p>
+          </div>
+          <div class="text-blue-500 text-5xl">📊</div>
         </div>
-        <div>
-          <p class="text-sm text-gray-600">Role</p>
-          <p class="text-lg font-medium text-indigo-600">{{ userRole }}</p>
+      </div>
+
+      <!-- Pending Operations -->
+      <div class="bg-white rounded-xl shadow-lg p-6 stats-card">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Pending</p>
+            <p class="text-3xl font-bold text-gray-800 mt-1">
+              {{ pendingCount }}
+            </p>
+          </div>
+          <div class="text-yellow-500 text-5xl">⏳</div>
+        </div>
+      </div>
+
+      <!-- Approved Operations -->
+      <div class="bg-white rounded-xl shadow-lg p-6 stats-card">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Approved</p>
+            <p class="text-3xl font-bold text-gray-800 mt-1">
+              {{ approvedCount }}
+            </p>
+          </div>
+          <div class="text-blue-500 text-5xl">✓</div>
+        </div>
+      </div>
+
+      <!-- Executed Operations -->
+      <div class="bg-white rounded-xl shadow-lg p-6 stats-card">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Executed</p>
+            <p class="text-3xl font-bold text-gray-800 mt-1">
+              {{ executedCount }}
+            </p>
+          </div>
+          <div class="text-green-500 text-5xl">✅</div>
         </div>
       </div>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="bg-white rounded-xl shadow-lg p-6">
-      <h2 class="text-xl font-semibold text-gray-800 mb-4">Quick Actions</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <button class="p-4 border-2 border-indigo-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition duration-200">
-          <div class="text-indigo-600 text-3xl mb-2">💳</div>
-          <h3 class="font-semibold text-gray-800">View Accounts</h3>
-          <p class="text-sm text-gray-600">Manage your accounts</p>
-        </button>
-        <button class="p-4 border-2 border-indigo-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition duration-200">
-          <div class="text-indigo-600 text-3xl mb-2">💸</div>
-          <h3 class="font-semibold text-gray-800">New Transaction</h3>
-          <p class="text-sm text-gray-600">Make a transfer</p>
-        </button>
-        <button class="p-4 border-2 border-indigo-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition duration-200">
-          <div class="text-indigo-600 text-3xl mb-2">📊</div>
-          <h3 class="font-semibold text-gray-800">History</h3>
-          <p class="text-sm text-gray-600">View transactions</p>
-        </button>
+    <!-- Filter Tabs -->
+    <div class="bg-white rounded-xl shadow-lg mb-6">
+      <div class="border-b border-gray-200">
+        <nav class="flex space-x-4 px-6" aria-label="Tabs">
+          <button
+            (click)="setFilter('all')"
+            [class.border-blue-500]="selectedFilter === 'all'"
+            [class.text-blue-600]="selectedFilter === 'all'"
+            [class.text-gray-500]="selectedFilter !== 'all'"
+            class="py-4 px-1 border-b-2 font-medium text-sm hover:text-blue-600 transition"
+          >
+            All ({{ operations.length }})
+          </button>
+          <button
+            (click)="setFilter('pending')"
+            [class.border-blue-500]="selectedFilter === 'pending'"
+            [class.text-blue-600]="selectedFilter === 'pending'"
+            [class.text-gray-500]="selectedFilter !== 'pending'"
+            class="py-4 px-1 border-b-2 font-medium text-sm hover:text-blue-600 transition"
+          >
+            ⏳ Pending ({{ pendingCount }})
+          </button>
+          <button
+            (click)="setFilter('approved')"
+            [class.border-blue-500]="selectedFilter === 'approved'"
+            [class.text-blue-600]="selectedFilter === 'approved'"
+            [class.text-gray-500]="selectedFilter !== 'approved'"
+            class="py-4 px-1 border-b-2 font-medium text-sm hover:text-blue-600 transition"
+          >
+            ✓ Approved ({{ approvedCount }})
+          </button>
+          <button
+            (click)="setFilter('executed')"
+            [class.border-blue-500]="selectedFilter === 'executed'"
+            [class.text-blue-600]="selectedFilter === 'executed'"
+            [class.text-gray-500]="selectedFilter !== 'executed'"
+            class="py-4 px-1 border-b-2 font-medium text-sm hover:text-blue-600 transition"
+          >
+            ✅ Executed ({{ executedCount }})
+          </button>
+          <button
+            (click)="setFilter('rejected')"
+            [class.border-blue-500]="selectedFilter === 'rejected'"
+            [class.text-blue-600]="selectedFilter === 'rejected'"
+            [class.text-gray-500]="selectedFilter !== 'rejected'"
+            class="py-4 px-1 border-b-2 font-medium text-sm hover:text-blue-600 transition"
+          >
+            ✗ Rejected
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Operations List -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-xl font-semibold text-gray-800">
+          My Operations
+          <span class="text-sm font-normal text-gray-500 ml-2"
+            >({{ filteredOperations.length }} operations)</span
+          >
+        </h2>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="p-12 text-center">
+        <div
+          class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"
+        ></div>
+        <p class="text-gray-600">Loading operations...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        *ngIf="!isLoading && filteredOperations.length === 0"
+        class="p-12 text-center"
+      >
+        <div class="text-6xl mb-4">📭</div>
+        <h3 class="text-xl font-semibold text-gray-800 mb-2">
+          No Operations Found
+        </h3>
+        <p class="text-gray-600">
+          You don't have any operations matching the selected filter.
+        </p>
+      </div>
+
+      <!-- Operations Table/Cards -->
+      <div
+        *ngIf="!isLoading && filteredOperations.length > 0"
+        class="divide-y divide-gray-200"
+      >
+        <div
+          *ngFor="let operation of filteredOperations"
+          class="p-6 hover:bg-gray-50 transition"
+        >
+          <div class="flex items-center justify-between">
+            <!-- Left Section: Icon + Info -->
+            <div
+              class="flex items-center space-x-4 flex-1 cursor-pointer"
+              (click)="viewOperationDetails(operation)"
+            >
+              <div class="text-4xl">
+                {{ getOperationTypeIcon(operation.operationType) }}
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center space-x-2">
+                  <h3 class="text-lg font-semibold text-gray-800">
+                    {{ operation.operationType }}
+                  </h3>
+                  <span
+                    [class]="
+                      'px-3 py-1 rounded-full text-xs font-semibold border ' +
+                      getStatusColor(operation.status)
+                    "
+                  >
+                    {{ operation.status }}
+                  </span>
+                </div>
+                <div
+                  class="flex items-center space-x-4 mt-2 text-sm text-gray-600"
+                >
+                  <span class="flex items-center">
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                      />
+                    </svg>
+                    ID: #{{ operation.id }}
+                  </span>
+                  <span class="flex items-center">
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    {{ getTimeAgo(operation.createdAt) }}
+                  </span>
+                  <span
+                    *ngIf="
+                      operation.documents && operation.documents.length > 0
+                    "
+                    class="flex items-center text-blue-600"
+                  >
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    {{ operation.documents.length }} document(s)
+                  </span>
+                  <span
+                    *ngIf="
+                      !operation.documents || operation.documents.length === 0
+                    "
+                    class="flex items-center text-yellow-600"
+                  >
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                      />
+                    </svg>
+                    No documents
+                  </span>
+                  <span
+                    *ngIf="
+                      operation.amount >= 20000 &&
+                      operation.status === 'PANDING' &&
+                      (!operation.documents || operation.documents.length === 0)
+                    "
+                    class="flex items-center text-red-600 font-medium"
+                  >
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                      />
+                    </svg>
+                    Document required!
+                  </span>
+                  <span
+                    *ngIf="
+                      operation.status === 'PANDING' &&
+                      !(
+                        operation.amount >= 20000 &&
+                        (!operation.documents ||
+                          operation.documents.length === 0)
+                      )
+                    "
+                    class="flex items-center text-blue-600 font-medium"
+                  >
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                      />
+                    </svg>
+                    Can upload
+                  </span>
+                </div>
+                <p
+                  *ngIf="operation.message"
+                  class="mt-2 text-sm text-gray-500 italic"
+                >
+                  "{{ operation.message }}"
+                </p>
+
+                <!-- Inline Upload Section (only for PANDING operations) -->
+                <div
+                  *ngIf="operation.status === 'PANDING'"
+                  class="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200"
+                  (click)="$event.stopPropagation()"
+                >
+                  <div class="flex items-center space-x-2">
+                    <input
+                      #fileInput
+                      type="file"
+                      (change)="onInlineFileSelected($event, operation.id)"
+                      accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                      class="hidden"
+                      [disabled]="isUploading(operation.id)"
+                    />
+                    <button
+                      (click)="fileInput.click()"
+                      [disabled]="isUploading(operation.id)"
+                      class="flex items-center space-x-2 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <svg
+                        *ngIf="!isUploading(operation.id)"
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                        />
+                      </svg>
+                      <svg
+                        *ngIf="isUploading(operation.id)"
+                        class="animate-spin h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          class="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          stroke-width="4"
+                        ></circle>
+                        <path
+                          class="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
+                      </svg>
+                      <span>{{
+                        isUploading(operation.id)
+                          ? "Uploading..."
+                          : "Upload Document"
+                      }}</span>
+                    </button>
+                    <span class="text-xs text-blue-600">
+                      PDF, JPG, PNG, DOC (max 10MB)
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Section: Amount + Actions -->
+            <div class="flex items-center space-x-6">
+              <div class="text-right">
+                <p class="text-sm text-gray-600">Amount</p>
+                <p class="text-2xl font-bold text-blue-600">
+                  {{ formatCurrency(operation.amount) }}
+                </p>
+              </div>
+              <div
+                class="cursor-pointer"
+                (click)="viewOperationDetails(operation)"
+              >
+                <svg
+                  class="w-6 h-6 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
+
+  <!-- Operation Detail Modal -->
+  <app-client-operation-detail-modal
+    [operation]="selectedOperation"
+    [isOpen]="isModalOpen"
+    (close)="closeModal()"
+    (documentUploaded)="onDocumentUploaded()"
+  ></app-client-operation-detail-modal>
+
+  <!-- Create Operation Modal -->
+  <app-create-operation-modal
+    [isOpen]="isCreateModalOpen"
+    (close)="closeCreateModal()"
+    (operationCreated)="onOperationCreated()"
+  ></app-create-operation-modal>
 </div>
