@@ -7,21 +7,21 @@
  * Operation Type Enum
  */
 export enum OperationType {
-  DEPOSIT = 'DEPOSIT',
-  WITHDRAWAL = 'WITHDRAWAL',
-  TRANSFER = 'TRANSFER',
-  PAYMENT = 'PAYMENT'
+  DEPOSIT = "DEPOSIT",
+  WITHDRAWAL = "WITHDRAWAL",
+  TRANSFER = "TRANSFER",
+  PAYMENT = "PAYMENT",
 }
 
 /**
  * Operation Status Enum
  */
 export enum Status {
-  PENDING = 'PENDING',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-  EXECUTED = 'EXECUTED',
-  FAILED = 'FAILED'
+  PENDING = "PANDING",
+  APPROVED = "APPROVED",
+  REJECTED = "REJECTED",
+  EXECUTED = "EXECUTED",
+  FAILED = "FAILED",
 }
 
 /**
@@ -78,4 +78,20 @@ export interface OperationActionResponse {
 export interface PendingOperationsResponse {
   operations: OperationResponse[];
   total: number;
+}
+
+/**
+ * Operation Creation Request
+ */
+export interface OperationCreateRequest {
+  operationType: OperationType;
+  amount: number;
+  accountDestination?: number | null;
+}
+
+/**
+ * Document Upload Request
+ */
+export interface DocumentRequest {
+  file: File;
 }
