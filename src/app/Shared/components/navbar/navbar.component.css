@@ -1,0 +1,41 @@
+/* Navbar Component Styles */
+
+/* Custom animations */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-menu {
+  animation: slideDown 0.3s ease-out;
+}
+
+/* Smooth transitions */
+nav a,
+nav button {
+  transition: all 0.3s ease;
+}
+
+/* Custom hover effects */
+.logo-container:hover {
+  transform: scale(1.02);
+  transition: transform 0.2s ease;
+}
+
+/* Ensure proper spacing and alignment */
+.user-info {
+  min-width: 200px;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  .user-info {
+    min-width: auto;
+  }
+}
