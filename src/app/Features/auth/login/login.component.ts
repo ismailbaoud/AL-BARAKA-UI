@@ -57,29 +57,21 @@ export class LoginComponent {
       next: (response) => {
         this.isLoading = false;
 
-        // Validate response structure
         if (!response?.token || !response?.user) {
-          console.error("Invalid login response structure");
           this.errorMessage = "Invalid response from server";
           return;
         }
 
-        // Validate user role
         if (!response.user.role) {
-          console.error("User role not found in response");
           this.errorMessage = "User role not found";
           return;
         }
 
-        // Auth data is already saved by the service via tap operator
-        // Just redirect based on role
         this.authService.redirectBasedOnRole(response.user.role);
       },
       error: (error) => {
         this.isLoading = false;
-        console.error("Login failed", error);
 
-        // Set user-friendly error message
         if (error.status === 401) {
           this.errorMessage = "Invalid credentials. Please try again.";
         } else if (error.status === 0) {

@@ -62,16 +62,13 @@ export class RegisterComponent {
         this.successMessage =
           "Registration successful! Redirecting to login...";
 
-        // Redirect to login after 2 seconds
         setTimeout(() => {
           this.router.navigate(["/auth/login"]);
         }, 2000);
       },
       error: (error) => {
         this.isLoading = false;
-        console.error("Registration failed", error);
 
-        // Set user-friendly error message
         if (error.status === 409) {
           this.errorMessage =
             "This user already exists. Please try a different name.";
